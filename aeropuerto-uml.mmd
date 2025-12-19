@@ -1,180 +1,56 @@
 classDiagram
-    direction LR
+direction TB
 
-    class Main {
-        +main(String[] args) : void
-    }
+%% ================= CAPA DE ARRANQUE Y GUI =================
+class Main
+class AeropuertoFrame
+class PanelSimulacion
 
-    class AeropuertoFrame {
-        -JTextField txtTiempoMaximo
-        -JButton btnIniciar
-        -PanelSimulacion panelSimulacion
-        -SimuladorAeropuerto simulador
-        -Timer timer
-        +AeropuertoFrame()
-        -iniciarSimulacion() : void
-    }
+Main --> AeropuertoFrame : crea
+AeropuertoFrame o-- PanelSimulacion : contiene
 
-    class PanelSimulacion {
-        -SimuladorAeropuerto simulador
-        +setSimulador(SimuladorAeropuerto) : void
-        +paintComponent(Graphics) : void
-    }
 
-    class SimuladorAeropuerto {
-        <<static>> +int DELTA_T
-        <<static>> +int NUM_PISTAS
-        -int tiempoMaximo
-        -int tiempoActual
-        -boolean finalizada
-        -Pista[] pistas
-        -ColaEmergencias colaEmergencias
-        -Queue~Avion~ colaAterrizajes
-        -Queue~Avion~ colaDespegues
-        -Estadisticas estadisticas
-        -Random random
-        -int contadorAviones
-        +SimuladorAeropuerto(int)
-        +paso() : void
-        -generarLlegadas() : void
-        -asignarAvionesAPistas() : void
-        -obtenerDuracionServicio(Avion) : int
-        -generarIdAvion() : String
-        -generarNivelEmergencia() : NivelEmergencia
-        +getTiempoActual() : int
-        +getTiempoMaximo() : int
-        +isFinalizada() : boolean
-        +getPistas() : Pista[]
-        +getTamanoColaEmergencias() : int
-        +getTamanoColaAterrizajes() : int
-        +getTamanoColaDespegues() : int
-        +getEstadisticas() : Estadisticas
-    }
+%% ================= LÓGICA DE DOMINIO =================
+class SimuladorAeropuerto
+class Pista
+class Avion
+class Estadisticas
 
-    class Pista {
-        -int id
-        -Avion avionActual
-        -int ocupadaHasta
-        +Pista(int)
-        +getId() : int
-        +getAvionActual() : Avion
-        +getOcupadaHasta() : int
-        +asignarAvion(Avion,int,int) : void
-        +estaLibre(int) : boolean
-        +liberarSiCorresponde(int,Estadisticas) : void
-    }
+AeropuertoFrame o-- SimuladorAeropuerto : usa
+PanelSimulacion --> SimuladorAeropuerto : consulta estado
 
-    class Avion {
-        -String id
-        -TipoOperacion tipoOperacion
-        -NivelEmergencia nivelEmergencia
-        -int tiempoLlegadaSistema
-        -int tiempoEntradaPista
-        -int tiempoSalidaPista
-        -int idPistaAsignada
-        +Avion(String,TipoOperacion,NivelEmergencia,int)
-        +getId() : String
-        +getTipoOperacion() : TipoOperacion
-        +getNivelEmergencia() : NivelEmergencia
-        +getTiempoLlegadaSistema() : int
-        +getTiempoEntradaPista() : int
-        +setTiempoEntradaPista(int) : void
-        +getTiempoSalidaPista() : int
-        +setTiempoSalidaPista(int) : void
-        +getIdPistaAsignada() : int
-        +setIdPistaAsignada(int) : void
-        +compareTo(Avion) : int
-        -prioridadNumerica(NivelEmergencia) : int
-    }
+SimuladorAeropuerto o-- "3" Pista : tiene
+SimuladorAeropuerto o-- ColaEmergencias : usa
+SimuladorAeropuerto --> Estadisticas : actualiza
+SimuladorAeropuerto --> "0..*" Avion : genera
 
-    class ColaEmergencias {
-        -MyPriorityQueue~Avion~ cola
-        +encolar(Avion) : void
-        +desencolar() : Avion
-        +estaVacia() : boolean
-        +tamano() : int
-    }
+Pista o-- "0..1" Avion : atiende
+Estadisticas --> Avion : toma datos
 
-    class MyPriorityQueue~E~ {
-        -Heap~E~ heap
-        +enqueue(E) : void
-        +dequeue() : E
-        +getSize() : int
-        +isEmpty() : boolean
-    }
 
-    class Heap~E~ {
-        -ArrayList~E~ list
-        +Heap()
-        +add(E) : void
-        +remove() : E
-        +getSize() : int
-        +isEmpty() : boolean
-    }
+%% ================= ESTRUCTURAS DE DATOS =================
+class ColaEmergencias
+class MyPriorityQueue~E~
+class Heap~E~
 
-    class Estadisticas {
-        -long sumaEsperaEmergencias
-        -long sumaServicioEmergencias
-        -int cantEmergencias
-        -long sumaEsperaAterrizajesTotal
-        -long sumaServicioAterrizajesTotal
-        -int cantAterrizajesTotal
-        -long[] sumaEsperaAterrizajesNormalesPorPista
-        -int[]  cantAterrizajesNormalesPorPista
-        -long[] sumaEsperaDespeguesPorPista
-        -long[] sumaServicioDespeguesPorPista
-        -int[]  cantDespeguesPorPista
-        +registrarFinalizacion(Avion,int,int,int) : void
-        +getPromedioEsperaEmergencias() : double
-        +getPromedioEsperaAterrizajesNormalesPista(int) : double
-        +getPromedioEsperaAterrizajesTotal() : double
-        +getPromedioEsperaDespeguePista(int) : double
-        +getPromedioServicioAterrizajesTotal() : double
-        +getPromedioServicioDespeguePista(int) : double
-        +getCantEmergencias() : long
-        +getCantAterrizajesTotal() : long
-        +getCantDespeguesPista(int) : long
-    }
+ColaEmergencias o-- MyPriorityQueue~Avion~ : envuelve
+MyPriorityQueue~E~ o-- Heap~E~ : basa_en
 
-    class TipoOperacion {
-        <<enumeration>>
-        ATERRIZAJE_NORMAL
-        ATERRIZAJE_EMERGENCIA
-        DESPEGUE
-    }
 
-    class NivelEmergencia {
-        <<enumeration>>
-        CATASTROFICA
-        GRAVE
-        LEVE
-    }
+%% ================= ENUMS =================
+class TipoOperacion {
+  <<enumeration>>
+  ATERRIZAJE_NORMAL
+  ATERRIZAJE_EMERGENCIA
+  DESPEGUE
+}
 
-    %% Relaciones
+class NivelEmergencia {
+  <<enumeration>>
+  CATASTROFICA
+  GRAVE
+  LEVE
+}
 
-    Main --> AeropuertoFrame : crea
-
-    AeropuertoFrame "1" o-- "1" PanelSimulacion : contiene
-    AeropuertoFrame "1" o-- "1" SimuladorAeropuerto : usa
-    AeropuertoFrame ..> Timer
-    AeropuertoFrame ..> JPanel
-    AeropuertoFrame ..> JButton
-    AeropuertoFrame ..> JTextField
-
-    PanelSimulacion --> SimuladorAeropuerto : consulta
-    PanelSimulacion ..> Pista
-    PanelSimulacion ..> Avion
-    PanelSimulacion ..> Estadisticas
-
-    SimuladorAeropuerto "1" o-- "3" Pista : tiene
-    SimuladorAeropuerto "1" o-- "1" ColaEmergencias : tiene
-    SimuladorAeropuerto "1" o-- "*" Avion : genera
-    SimuladorAeropuerto "1" o-- "1" Estadisticas : tiene
-
-    Pista "1" o-- "0..1" Avion : atiende
-
-    ColaEmergencias "1" o-- "1" MyPriorityQueue~Avion~ : usa
-    MyPriorityQueue~E~ "1" o-- "1" Heap~E~ : usa
-
-    Avion --> TipoOperacion
-    Avion --> NivelEmergencia
+Avion --> TipoOperacion
+Avion --> NivelEmergencia
